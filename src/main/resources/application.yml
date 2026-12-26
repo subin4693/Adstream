@@ -1,0 +1,24 @@
+spring:
+  datasource:
+    url: ${DATABASE_URL:jdbc:postgresql://localhost:5432/adstream}
+    username: ${POSTGRES_USER:adstream}
+    password: ${POSTGRES_PASSWORD}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  mvc:
+    problemdetails:
+      enabled: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+
+adstream:
+  security:
+    admin-password: ${ADSTREAM_ADMIN_PASSWORD}
+    viewer-password: ${ADSTREAM_VIEWER_PASSWORD:}
+    jwt-secret: ${ADSTREAM_JWT_SECRET}

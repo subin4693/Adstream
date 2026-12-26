@@ -1,0 +1,30 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: adstream
+      POSTGRES_USER: ${POSTGRES_USER:-adstream}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+  app:
+    build: .
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: jdbc:postgresql://postgres:5432/adstream
+      POSTGRES_USER: ${POSTGRES_USER:-adstream}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      ADSTREAM_ADMIN_PASSWORD: ${ADSTREAM_ADMIN_PASSWORD:?Set ADSTREAM_ADMIN_PASSWORD in .env}
+      ADSTREAM_VIEWER_PASSWORD: ${ADSTREAM_VIEWER_PASSWORD:-}
+      ADSTREAM_JWT_SECRET: ${ADSTREAM_JWT_SECRET:?Set ADSTREAM_JWT_SECRET in .env}
+    ports:
+      - "127.0.0.1:${ADSTREAM_PORT:-8080}:8080"
+volumes:
+  postgres-data:
